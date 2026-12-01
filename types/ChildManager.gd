@@ -10,6 +10,17 @@ class_name ChildManager extends Object
 signal modification_callback(added: Array, removed: Array)
 
 
+## Enum for Type
+enum ChildType {
+	## None exclusive children can have mutiple parents,
+	## these children will NOT be deleted when the parent is deleted
+	NONE_EXCLUSIVE,
+	
+	## Exclusive children and can NOT have mutiple parents,
+	## these children are deleted when the parent is deleted
+	EXCLUSIVE,
+}
+
 ## The parent Object
 var _parent: WeakRef
 
@@ -49,6 +60,9 @@ var _index_class: Script
 ## The parent class all child classes must inherent
 var _child_class: Script
 
+## The ChildType for this ChildManager
+var _child_type: ChildType = ChildType.NONE_EXCLUSIVE
+
 ## The queue of children that have just been added
 var _addition_queue: Array
 
@@ -82,7 +96,8 @@ func _init(
 	p_children_added: Signal,
 	p_children_removed: Signal,
 	p_index_class: Script,
-	p_child_class: Script
+	p_child_class: Script,
+	p_child_type: ChildType
 	) -> void:
 	set_parent(p_parent)
 	set_create_child(p_create_child)
@@ -97,6 +112,7 @@ func _init(
 	set_children_added(p_children_added)
 	set_index_class(p_index_class)
 	set_child_class(p_child_class)
+	set_child_type(p_child_type)
 
 
 ## Creates a new child with the given class name. Resolves with the new child Object.
@@ -207,6 +223,11 @@ func get_child_class() -> Script:
 	return _child_class
 
 
+## Returns the ChildType
+func get_child_type() -> ChildType:
+	return _child_type
+
+
 ## Returns the SettingsManager that manages this ChildManager
 func get_settings_manager() -> SettingsManager:
 	return _manager
@@ -299,6 +320,12 @@ func set_child_class(p_script: Script) -> void:
 	_child_class = p_script
 
 
+## Sets the ChildType
+## WARNING: Modifying this at runtime will have unexpected results
+func set_child_type(p_child_type: ChildType) -> void:
+	_child_type = p_child_type
+
+
 ## Returns true if this ChildManager is read only, ie all add and remove methods are null
 func is_read_only() -> bool:
 	if is_addition_allowed() and is_deletion_allowed() and is_duplication_allowed():
@@ -307,28 +334,27 @@ func is_read_only() -> bool:
 		return false
 
 
+## Returns true if creating child objects is allowed. IE all add method are valid
+func is_creation_allowed() -> bool:
+	return not (_create_child_method.is_null())
+
+
 ## Returns true if adding child objects is allowed. IE all add method are valid
 func is_addition_allowed() -> bool:
-	if _create_child_method.is_null() and _add_child_method.is_null() and _add_children_method.is_null():
+	if _child_type == ChildType.EXCLUSIVE:
 		return false
-	else:
-		return true
+	
+	return not (_add_child_method.is_null() or _add_children_method.is_null())
 
 
 ## Returns true if deleting child objects is allowed. IE all delete method are valid
 func is_deletion_allowed() -> bool:
-	if _remove_child_method.is_null() and _remove_children_method.is_null():
-		return false
-	else:
-		return true
+	return not (_remove_child_method.is_null() or _remove_children_method.is_null())
 
 
 ## Returns true if duplicating child objects is allowed. IE all duplicate method are valid
 func is_duplication_allowed() -> bool:
-	if _duplicate_child_method.is_null() and _duplicate_children_method.is_null():
-		return false
-	else:
-		return true
+	return not (_duplicate_child_method.is_null() or _duplicate_children_method.is_null())
 
 
 ## Sets the SettingsManager

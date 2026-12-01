@@ -132,6 +132,7 @@ func _ready() -> void:
 		Signal(),
 		CoreGlobal,
 		CoreGlobal,
+		ChildManager.ChildType.NONE_EXCLUSIVE
 	)))
 	GlobalClassList._set_gbc_index(get_gbc_config(CoreGlobal))
 	GlobalClassList.merge_class_tree({"CoreGlobal": global_class_tree})
