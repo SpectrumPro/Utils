@@ -108,7 +108,7 @@ func is_delete_requested() -> bool:
 ## NOP, required for compliance
 func delete() -> void:
 	_is_deleted_requested = true
-	delete_requested.emit()
+	delete_requested.emit(self)
 
 
 ## Returns a JSON-compliant dictionary containing a serialized version of this object.
