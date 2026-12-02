@@ -32,6 +32,9 @@ var _parent_objects: Set = Set.new(TYPE_OBJECT)
 ## The ChildType for this object. Variable name can be arbitrary.
 var _child_type: ChildManager.ChildType = ChildManager.ChildType.NONE_EXCLUSIVE
 
+## True if delete() had been called. Variable name can be arbitrary.
+var _is_deleted_requested: bool = false
+
 
 ## init
 func _init(p_uuid: String = "", ...p_args: Array[Variant]) -> void:
@@ -97,8 +100,14 @@ func set_uname(p_name: String, p_no_signal: bool = false) -> void:
 	return
 
 
+## Returns true if delete() has been called and delete_requested has been emitted
+func is_delete_requested() -> bool:
+	return _is_deleted_requested
+
+
 ## NOP, required for compliance
 func delete() -> void:
+	_is_deleted_requested = true
 	delete_requested.emit()
 
 
